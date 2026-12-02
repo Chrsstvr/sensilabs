@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SensiLabs - Pro PUBG Sensitivity & Gyro Engine</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d0f12">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header & Logo Kustom SensiLabs -->
+  <header class="app-header">
+    <div class="brand-box">
+            <svg class="app-logo" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+        <circle cx="32" cy="32" r="28" stroke="#F2A900" stroke-width="2" stroke-opacity="0.6"/>
+        <path d="M32 2V9M32 55V62M2 32H9M55 32H62" stroke="#F2A900" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M18 31C18 22 24 16 32 16C40 16 46 22 46 31V42C46 45 43 47 40 47H24C21 47 18 45 18 42V31Z" fill="#F2A900"/>
+        <rect x="21" y="30" width="22" height="10" rx="2" fill="#0B0D10"/>
+        <polygon points="24,33 29,33 27,37 22,37" fill="#F2A900"/>
+        <polygon points="34,33 39,33 37,37 32,37" fill="#F2A900"/>
+        <path d="M25 49C28 51 36 51 39 49" stroke="#F2A900" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1>SENSI<span>LABS</span></h1>
+        <p>TACTICAL SENSITIVITY ENGINE</p>
+      </div>
+    </div>
+    <div id="sensorBadge" class="sensor-badge checking">
+      <span class="dot"></span> <span id="sensorText">Mendeteksi Sensor...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Banner Status Hardware Real-Time -->
+    <section class="card status-card">
+      <div class="status-grid">
+        <div class="stat-item">
+          <span class="label">MODE SENSOR</span>
+          <strong id="detectedGyroMode" class="highlight">MENGUJI...</strong>
+        </div>
+        <div class="stat-item">
+          <span class="label">REFRESH RATE</span>
+          <strong id="detectedHz">60 Hz</strong>
+        </div>
+        <div class="stat-item">
+          <span class="label">LAYAR / RASIO</span>
+          <strong id="detectedRes">-</strong>
+        </div>
+      </div>
+      <button type="button" id="btnTestSensor" class="btn-outline">
+        🎯 Kalibrasi & Uji Gyro Real-Time
+      </button>
+    </section>
+
+    <!-- Form Input Spesifikasi -->
+    <section class="card input-card">
+      <h2 class="section-title">1. KONFIGURASI PERANGKAT</h2>
+      
+      <div class="form-group">
+        <label>Jenis Sistem Operasi (Device)</label>
+        <div class="os-selector">
+          <button type="button" class="os-btn active" data-os="android">🤖 ANDROID</button>
+          <button type="button" class="os-btn" data-os="ios">🍎 iOS / iPHONE</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="deviceName">Nama / Tipe HP (Contoh: Oppo A60, POCO X6, iPhone 13)</label>
+        <input type="text" id="deviceName" list="deviceList" placeholder="Ketik merek & tipe HP Anda..." autocomplete="off">
+        <datalist id="deviceList"></datalist>
+        <small id="deviceSpecInfo" class="spec-hint">Pilih dari daftar atau ketik manual untuk auto-deteksi Hz.</small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputDpi">Nilai DPI Layar</label>
+          <div class="dpi-box">
+            <input type="number" id="inputDpi" value="360" min="200" max="1200">
+            <button type="button" id="btnAutoDpi" title="Baca DPI Layar">AUTO</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="weaponType">Kalibrasi Senjata (Full Attachment)</label>
+          <select id="weaponType">
+            <option value="all_ar">Semua AR Seimbang (M416 / SCAR-L / AUG)</option>
+            <option value="heavy_ar">Recoil Berat (Beryl M762 / AKM / ACE32)</option>
+            <option value="dmr_sniper">DMR & Sniper (Mini14 / SKS / M24)</option>
+            <option value="smg_close">SMG Close Combat (UMP45 / Vector)</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" id="btnCalculate" class="btn-primary">
+        ⚡ HITUNG SENSITIVITAS 100% PRESISI
+      </button>
+    </section>
+
+    <!-- Hasil Kalkulasi -->
+    <section id="resultSection" class="card result-card hidden">
+      <div class="result-header">
+        <div>
+          <h2 class="section-title">2. HASIL KALIBRASI OPTIMAL</h2>
+          <p id="resultSummary" class="summary-sub"></p>
+        </div>
+        <button type="button" id="btnCopyAll" class="btn-copy">📋 SALIN SEMUA</button>
+      </div>
+
+      <div class="table-block">
+        <h3>CAMERA SENSITIVITY (Melihat Sekitar)</h3>
+        <div class="sensi-grid" id="cameraGrid"></div>
+      </div>
+
+      <div class="table-block">
+        <h3>ADS SENSITIVITY (Menahan Recoil Tembakan)</h3>
+        <div class="sensi-grid" id="adsGrid"></div>
+      </div>
+
+      <div class="table-block">
+        <h3 id="gyroTableTitle">GYROSCOPE SENSITIVITY</h3>
+        <div id="gyroLockedOverlay" class="locked-box hidden">
+          <p>🔒 Sensitivitas Scope Jarak Jauh (4x, 6x, 8x) & Full Gyro Pro Terkunci</p>
+          <button type="button" id="btnUnlockPro" class="btn-unlock">
+            🎬 BUKA GRATIS (KLIK SPONSOR)
+          </button>
+        </div>
+        <div class="sensi-grid" id="gyroGrid"></div>
+      </div>
+    </section>
+
+    <!-- Slot Iklan Banner Adsterra / Monetag -->
+    <div class="ad-container">
+      <span class="ad-label">ADVERTISEMENT</span>
+      <div id="ad-slot-banner">
+        <!-- TEMPEL KODE SCRIPT BANNER ADSTERRA / MONETAG ANDA DI SINI -->
+        <p style="color:#666; font-size:12px;">[Area Banner Iklan 320x50]</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+    <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
